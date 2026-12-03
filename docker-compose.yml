@@ -1,0 +1,34 @@
+# Starts the whole system on your laptop with one command: docker compose up --build
+services:
+  db:
+    image: postgres:16
+    container_name: transfer-db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: transferdb
+    volumes:
+      - pgdata:/var/lib/postgresql/data   # data survives container restarts
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d transferdb"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: always
+
+  api:
+    build: .
+    container_name: transfer-api
+    environment:
+      # "db" is the service name above; Docker's private network resolves it
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/transferdb
+      ENABLE_CHAOS: "true"                # allows the crash test; keep OFF in real production
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy        # wait until Postgres is ready
+    restart: always                       # if the app crashes, Docker restarts it
+
+volumes:
+  pgdata:

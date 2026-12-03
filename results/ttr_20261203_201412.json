@@ -1,0 +1,15 @@
+{
+  "time": "2026-12-03T20:14:12",
+  "mode": "manual-recovery",
+  "detection_delay_s": 0.4,
+  "diagnosis_s": 0.2,
+  "recovery_s": 0.4,
+  "verification_s": 1.3,
+  "TTR_s": 1.9,
+  "TTR_minutes": 0.03,
+  "target_minutes": 10,
+  "target_met": true,
+  "outage_duration_s": 1.7,
+  "availability_during_test_percent": 16.7,
+  "diagnosis_output": "CONTAINER ID   IMAGE                           COMMAND                  CREATED         STATUS                                PORTS     NAMES\ne7f5b536d120   money-transfer-servicegit-api   \"uvicorn app.main:ap\u00e2\u20ac\u00a6\"   8 minutes ago   Exited (137) Less than a second ago             transfer-api\nINFO:     127.0.0.1:54226 - \"GET /health HTTP/1.1\" 200 OK\nINFO:     127.0.0.1:49308 - \"GET /health HTTP/1.1\" 200 OK\nINFO:     127.0.0.1:34986 - \"GET /health HTTP/1.1\" 200 OK\nINFO:     127.0.0.1:57646 - \"GET /health HTTP/1.1\" 200 OK\nINFO:     172.18.0.1:56754 - \"GET /health HTTP/1.1\" 200 OK"
+}

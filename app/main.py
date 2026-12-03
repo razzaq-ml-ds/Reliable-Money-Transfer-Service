@@ -1,5 +1,7 @@
 
 import logging
+import os
+import threading
 from contextlib import asynccontextmanager
 from decimal import Decimal
 from typing import Optional
@@ -51,7 +53,7 @@ def transfer_to_json(row: dict, replayed: bool = False) -> dict:
 
 @app.get("/health")
 def health():
-
+    
     try:
         with pool.connection(timeout=3) as conn:
             conn.execute("SELECT 1")
@@ -59,6 +61,17 @@ def health():
         log.error("Health check failed: %s", exc)
         raise HTTPException(status_code=503, detail="database unreachable")
     return {"status": "ok"}
+
+
+if os.getenv("ENABLE_CHAOS") == "true":
+
+    @app.post("/chaos/crash")
+    def chaos_crash():
+        """Simulates a sudden application crash. Docker's restart policy should recover it."""
+        log.error("CHAOS: crash requested, process will exit now")
+        threading.Timer(0.2, lambda: os._exit(1)).start()
+        return {"detail": "service will crash in 0.2 seconds"}
+
 
 
 @app.post("/wallets", status_code=201)
@@ -81,6 +94,7 @@ def get_wallet(wallet_id: int):
     if row is None:
         raise HTTPException(status_code=404, detail="wallet not found")
     return {"wallet_id": row["id"], "owner_name": row["owner_name"], "balance": str(row["balance"])}
+
 
 
 @app.post("/transfers", status_code=201)
@@ -113,12 +127,12 @@ def create_transfer(
             if claimed is None:
                 return _handle_existing(conn, body, idempotency_key)
 
-
+        
             if sender["balance"] < body.amount:
                 log.warning("Transfer rejected (insufficient balance) wallet=%s", body.from_wallet_id)
                 raise HTTPException(status_code=400, detail="insufficient balance")
 
-
+           
             conn.execute("UPDATE wallets SET balance = balance - %s WHERE id = %s",
                          (body.amount, body.from_wallet_id))
             conn.execute("UPDATE wallets SET balance = balance + %s WHERE id = %s",
@@ -131,7 +145,7 @@ def create_transfer(
 
 
 def _handle_existing(conn, body: TransferCreate, key: str):
-
+    
     existing = conn.execute("SELECT * FROM transfers WHERE idempotency_key = %s", (key,)).fetchone()
     same_request = (
         existing["from_wallet_id"] == body.from_wallet_id
