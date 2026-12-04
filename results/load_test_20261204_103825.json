@@ -1,0 +1,16 @@
+{
+  "time": "2026-12-04T10:38:25",
+  "url": "http://13.211.208.84:8000",
+  "concurrent_users": 20,
+  "duration_s": 30.7,
+  "total_requests": 1272,
+  "successful_requests": 1272,
+  "failed_requests_5xx_or_network": 0,
+  "throughput_req_per_s": 41.4,
+  "latency_avg_ms": 453.2,
+  "latency_p95_ms": 594.1,
+  "latency_p99_ms": 864.0,
+  "latency_max_ms": 1811.0,
+  "availability_percent": 100.0,
+  "sla_response_time_met": true
+}

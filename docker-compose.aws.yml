@@ -1,0 +1,12 @@
+# Extra settings used ONLY on the AWS server. It sends the API's logs to Amazon CloudWatch.
+# Start with:
+#   sudo docker compose -f docker-compose.yml -f docker-compose.aws.yml up -d --build
+# The EC2 server needs an IAM role that allows writing CloudWatch Logs.
+services:
+  api:
+    logging:
+      driver: awslogs
+      options:
+        awslogs-region: ap-southeast-2
+        awslogs-group: transfer-api
+        awslogs-create-group: "true"
